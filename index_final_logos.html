@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionnaire JCE 2026</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-green: #006400;
+            --gold: #d4af37;
+            --dark-blue: #001f3f;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background: linear-gradient(rgba(0, 31, 63, 0.75), rgba(0, 31, 63, 0.75)), 
+                        url('https://images.unsplash.com/photo-1519817650390-64a93db51149?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--white);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1100px;
+            background: var(--glass);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            min-height: 700px;
+            color: #333;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        /* --- HEADER AVEC LOGOS --- */
+        .header {
+            background: linear-gradient(135deg, var(--dark-blue), #003366);
+            color: var(--gold);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 5px solid var(--gold);
+        }
+
+        .logo-img { height: 70px; width: auto; object-fit: contain; border-radius: 5px; background: white; padding: 2px; }
+
+        .timer { 
+            background: rgba(255, 68, 68, 0.15);
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 26px; 
+            font-weight: bold; 
+            color: #ff4444;
+            border: 2px solid #ff4444;
+            box-shadow: 0 0 10px rgba(255,68,68,0.2);
+        }
+
+        .main-layout { display: flex; flex: 1; }
+
+        .sidebar {
+            width: 280px;
+            background: #f1f3f5;
+            border-right: 1px solid #dee2e6;
+            padding: 25px;
+        }
+
+        .rubrique-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background: white;
+            border-left: 6px solid #ced4da;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        .rubrique-item.active { border-left-color: var(--primary-green); background: #eef9f0; font-weight: bold; transform: scale(1.03); }
+        .rubrique-item.completed { border-left-color: var(--gold); }
+
+        .content { flex: 1; padding: 45px; display: flex; flex-direction: column; }
+
+        .question-text { font-size: 24px; font-weight: bold; margin-bottom: 30px; color: var(--dark-blue); line-height: 1.5; }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 18px;
+            font-size: 18px;
+            resize: none;
+            margin-bottom: 30px;
+            transition: 0.3s;
+            background: #fff;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        textarea:focus { border-color: var(--primary-green); outline: none; box-shadow: 0 0 15px rgba(0,100,0,0.15); }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--primary-green), #004d00);
+            color: white;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(0,100,0,0.35);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-next:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,100,0,0.45); }
+
+        #inscription { padding: 60px; text-align: center; }
+        .input-group { margin-bottom: 25px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 10px; font-weight: bold; color: var(--dark-blue); font-size: 18px; }
+        .input-group input, .input-group select {
+            width: 100%; padding: 18px; border: 2px solid #eee; border-radius: 15px; font-size: 17px; transition: 0.3s;
+        }
+        .input-group input:focus, .input-group select:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 10px rgba(212,175,55,0.1); }
+
+        @media (max-width: 768px) {
+            .header { padding: 10px 15px; }
+            .logo-img { height: 50px; }
+            .main-layout { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #ddd; padding: 15px; display: flex; overflow-x: auto; gap: 12px; }
+            .rubrique-item { min-width: 170px; margin-bottom: 0; font-size: 13px; padding: 12px; }
+            .container { width: 100%; border-radius: 0; min-height: 100vh; }
+            .question-text { font-size: 20px; }
+            textarea { height: 160px; }
+            .timer { font-size: 20px; padding: 5px 12px; }
+        }
+
+        #fin { text-align: center; padding: 80px; display: none; }
+        .success-icon { font-size: 110px; color: var(--primary-green); margin-bottom: 35px; animation: bounce 1s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        <!-- HEADER AVEC LES 2 LOGOS -->
+        <div class="header">
+            <img src="logo_aeemci.jpg" alt="Logo AEEMCI" class="logo-img">
+            <div style="text-align: center;">
+                <h2 style="font-size: 24px; letter-spacing: 2px;">JCE 2026</h2>
+                <p style="font-size: 12px; color: var(--white); opacity: 0.8;">EXCELLENCE & SAVOIR</p>
+            </div>
+            <img src="logo_culture.png" alt="Logo Journée Culturelle" class="logo-img">
+        </div>
+
+        <!-- ÉCRAN INSCRIPTION -->
+        <div id="inscription">
+            <div style="margin-bottom: 25px;"><i class="fas fa-award" style="font-size: 60px; color: var(--gold);"></i></div>
+            <h1 style="color: var(--dark-blue); font-size: 36px; margin-bottom: 10px;">BIENVENUE</h1>
+            <p style="color: #666; margin-bottom: 45px; font-size: 20px;">Préparez-vous pour les questionnaires</p>
+            
+            <div class="input-group">
+                <label><i class="fas fa-users"></i> Nom de l'équipe</label>
+                <input type="text" id="nomEquipe" placeholder="Entrez le nom de votre équipe">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-university"></i> Section</label>
+                <select id="section">
+                    <option value="">Choisir votre section</option>
+                    <option value="ESATIC">ESATIC</option>
+                    <option value="CBCG">CBCG</option>
+                    <option value="LMT">LMT</option>
+                    <option value="CELIA">CELIA</option>
+                    <option value="ESBTP">ESBTP</option>
+                    <option value="CMA">CMA</option>
+                    <option value="CITE DU PORT">CITE DU PORT</option>
+                </select>
+            </div>
+            <button class="btn-next" style="width: 100%; margin-top: 25px;" onclick="demarrerQuiz()">COMMENCER LE QUESTIONNAIRE</button>
+        </div>
+
+        <!-- ÉCRAN QUIZ -->
+        <div id="quiz" style="display: none; flex-direction: column; flex: 1;">
+            <div style="background: #fff; padding: 15px 30px; display: flex; justify-content: flex-end; border-bottom: 1px solid #eee;">
+                <div class="timer" id="timerDisplay">15:00</div>
+            </div>
+            <div class="main-layout">
+                <div class="sidebar" id="sidebar"></div>
+                <div class="content">
+                    <div class="question-card">
+                        <p id="rubriqueTitle" style="color: var(--gold); font-weight: bold; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1.5px; font-size: 18px;"></p>
+                        <p id="questionCount" style="font-size: 15px; color: #888; margin-bottom: 10px;"></p>
+                        <p class="question-text" id="questionText"></p>
+                        <textarea id="reponseText" placeholder="Rédigez votre réponse ici de manière claire et détaillée..."></textarea>
+                    </div>
+                    <button class="btn-next" id="btnAction" onclick="questionSuivante()">SUIVANT <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN FIN -->
+        <div id="fin">
+            <div class="success-icon"><i class="fas fa-trophy"></i></div>
+            <h1 style="color: var(--dark-blue); font-size: 42px;">BRAVO !</h1>
+            <p style="font-size: 22px; margin: 30px 0; color: #444;">Votre questionnaire a été soumis avec succès.</p>
+            <div style="background: #f8f9fa; padding: 25px; border-radius: 20px; border: 2px solid #eee; margin-bottom: 40px; display: inline-block; min-width: 300px;">
+                <p style="font-size: 18px; color: #888;">Équipe participante :</p>
+                <b id="displayNom" style="color: var(--primary-green); font-size: 28px;"></b>
+            </div>
+            <p style="color: #666; font-size: 18px;">Vos réponses sont maintenant en cours de révision par le jury.</p>
+        </div>
+    </div>
+
+<script>
+const SUPABASE_URL = "https://ggukautbbdjfajvvuncp.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdndWthdXRiYmRqZmFqdnZ1bmNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMDY0MDQsImV4cCI6MjA5NDY4MjQwNH0.1ttDXIinB1X_qSxZzf37ru-KlB1tn_aDjCVdolzOETI";
+
+const questionsData = [
+    {
+        rubrique: "Coran",
+        questions: [
+            "Quelle est la différence entre une sourate makkiyya et une sourate madaniyya ?",
+            "Comment la mémorisation du Coran (hifz) peut-elle changer la vie quotidienne et scolaire d'un élève ?",
+            "Qu'est-ce que l'Ayat al-Kursi et quel est son lien avec la vie quotidienne du musulman ?",
+            "Pourquoi la sourate Al-Fatiha est-elle obligatoire dans chaque raka'a de la prière et que se passe-t-il si on l'omet ?",
+            "Quel est le défi (tahaddi) lancé par le Coran à l'humanité ?"
+        ]
+    },
+    {
+        rubrique: "Fiqh & Tawhid",
+        questions: [
+            "Quelles sont les quatre grandes écoles juridiques sunnites et laquelle prédomine en Afrique de l'Ouest ?",
+            "Quels sont les piliers (arkan) du Hajj et quelles leçons de vie en tirer ?",
+            "Pourquoi l'islam interdit-il le riba (intérêt) ?",
+            "Qu'est-ce que la Sadaqa et comment peut-on la pratiquer sans argent ?",
+            "Qu'est-ce que le Tawhid et quelles sont ses trois catégories selon les savants ?"
+        ]
+    },
+    {
+        rubrique: "Vie des Prophètes",
+        questions: [
+            "Pourquoi Yusuf (a.s.) est-il un modèle pour un jeune face aux tentations et aux injustices ?",
+            "Pourquoi Nuh (a.s.) est-il un modèle de persévérance dans la da'wa ?",
+            "Comment le récit d'Ayyub (a.s.) aide-t-il un lycéen à faire face aux échecs et aux épreuves ?",
+            "Quels sont les miracles du Prophète Muhammad (s.a.w.) ?",
+            "Quelle est la différence entre un Nabi et un Rasul ? Pourquoi Muhammad (s.a.w.) est-il les deux ?"
+        ]
+    },
+    {
+        rubrique: "Les Compagnons",
+        questions: [
+            "Pourquoi Fatima az-Zahra' (r.a.) est-elle appelée 'maîtresse des femmes du Paradis' ?",
+            "Qu'est-ce que la bataille de Badr et pourquoi est-elle un tournant majeur dans l'histoire de l'islam ?",
+            "Comment 'A'isha (r.a.) a-t-elle contribué à la transmission des sciences islamiques ?",
+            "Qui était Bilal ibn Rabah ?",
+            "Qu'est-ce que l'accord de Hudaybiyya ?"
+        ]
+    },
+    {
+        rubrique: "AEEMCI",
+        questions: [
+            "Quel est le slogan de l'AEEMCI ?",
+            "Combien de secrétariats régionaux comptent l'AEEMCI ?",
+            "Où s'est déroulée la journée hommage dédiée à la militante AEEMCiste ?",
+            "Quel est l'objectif principal de l'AEEMCI ?",
+            "Quel était le thème principal du SERFIM 2026 ?",
+            "Quel est le nom complet de l'actuel président du sous-comité de Treichville ?"
+        ]
+    },
+    {
+        rubrique: "Culture Générale",
+        questions: [
+            "Pourquoi l'Afrique de l'Ouest est-elle un berceau de grandes civilisations islamiques ?",
+            "Qui est l'actuel vice-premier ministre de la république de Côte d'Ivoire ?",
+            "Combien y a-t-il de degrés dans un triangle ?",
+            "[ANGLAIS] Traduis : 'Knowledge is power'.",
+            "Citez deux (2) milieux de terrain ivoiriens sélectionnés pour la Coupe du monde 2026 ?"
+        ]
+    }
+];
+
+let currentRubriqueIndex = 0;
+let currentQuestionIndex = 0;
+let reponsesCandidat = [];
+let tempsRestant = 15 * 60;
+let timerInterval;
+let nomEquipe = "";
+let sectionEquipe = "";
+
+function demarrerQuiz() {
+    nomEquipe = document.getElementById("nomEquipe").value;
+    sectionEquipe = document.getElementById("section").value;
+
+    if (!nomEquipe || !sectionEquipe) {
+        alert("Veuillez remplir tous les champs.");
+        return;
+    }
+
+    document.getElementById("inscription").style.display = "none";
+    document.getElementById("quiz").style.display = "flex";
+    
+    genererSidebar();
+    afficherQuestion();
+    startTimer();
+}
+
+function genererSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.innerHTML = "";
+    questionsData.forEach((r, index) => {
+        const item = document.createElement("div");
+        item.className = `rubrique-item ${index === currentRubriqueIndex ? 'active' : ''}`;
+        item.id = `rub-item-${index}`;
+        let count = index < currentRubriqueIndex ? r.questions.length : 0;
+        item.innerHTML = `<span>${r.rubrique}</span> <small>${count}/${r.questions.length}</small>`;
+        sidebar.appendChild(item);
+    });
+}
+
+function afficherQuestion() {
+    const r = questionsData[currentRubriqueIndex];
+    document.getElementById("rubriqueTitle").textContent = r.rubrique;
+    document.getElementById("questionCount").textContent = `Question ${currentQuestionIndex + 1} / ${r.questions.length}`;
+    document.getElementById("questionText").textContent = r.questions[currentQuestionIndex];
+    document.getElementById("reponseText").value = "";
+    
+    if (currentRubriqueIndex === questionsData.length - 1 && currentQuestionIndex === r.questions.length - 1) {
+        document.getElementById("btnAction").innerHTML = "TERMINER LE QUESTIONNAIRE <i class='fas fa-check'></i>";
+    } else {
+        document.getElementById("btnAction").innerHTML = "SUIVANT <i class='fas fa-arrow-right'></i>";
+    }
+}
+
+function questionSuivante() {
+    const reponse = document.getElementById("reponseText").value;
+    const r = questionsData[currentRubriqueIndex];
+
+    reponsesCandidat.push({
+        rubrique: r.rubrique,
+        question: r.questions[currentQuestionIndex],
+        reponse: reponse
+    });
+
+    currentQuestionIndex++;
+
+    if (currentQuestionIndex >= r.questions.length) {
+        document.getElementById(`rub-item-${currentRubriqueIndex}`).classList.add('completed');
+        document.getElementById(`rub-item-${currentRubriqueIndex}`).querySelector('small').textContent = `${r.questions.length}/${r.questions.length}`;
+        currentRubriqueIndex++;
+        currentQuestionIndex = 0;
+        
+        if (currentRubriqueIndex < questionsData.length) {
+            genererSidebar();
+        }
+    }
+
+    if (currentRubriqueIndex < questionsData.length) {
+        afficherQuestion();
+    } else {
+        terminerQuiz();
+    }
+}
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        tempsRestant--;
+        let mins = Math.floor(tempsRestant / 60);
+        let secs = tempsRestant % 60;
+        document.getElementById("timerDisplay").textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        
+        if (tempsRestant <= 0) {
+            clearInterval(timerInterval);
+            terminerQuiz();
+        }
+    }, 1000);
+}
+
+async function terminerQuiz() {
+    clearInterval(timerInterval);
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("fin").style.display = "block";
+    document.getElementById("displayNom").textContent = nomEquipe;
+
+    let totalSecs = (15 * 60) - tempsRestant;
+    let m = Math.floor(totalSecs / 60);
+    let s = totalSecs % 60;
+    let tempsMisStr = `${m}min ${s}s`;
+
+    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#006400', '#d4af37', '#ffffff'] });
+
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/resultat`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_KEY,
+                'Authorization': `Bearer ${SUPABASE_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({
+                nom: nomEquipe,
+                section: sectionEquipe,
+                reponses: reponsesCandidat,
+                temps_mis: tempsMisStr
+            })
+        });
+    } catch (e) {
+        console.error("Erreur d'envoi", e);
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Jury JCE 2026</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #006400;
+            --gold: #d4af37;
+            --bg-light: #f4f7f6;
+            --white: #ffffff;
+            --text-dark: #2d3436;
+            --sidebar-width: 280px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body { background-color: var(--bg-light); display: flex; min-height: 100vh; color: var(--text-dark); }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width); background: var(--white); border-right: 1px solid #e0e0e0;
+            display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.02);
+        }
+        .sidebar-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid #f1f1f1; }
+        .nav-menu { padding: 20px 0; flex-grow: 1; }
+        .nav-item {
+            padding: 18px 25px; display: flex; align-items: center; gap: 15px;
+            color: #636e72; text-decoration: none; transition: 0.3s; cursor: pointer; font-size: 16px;
+        }
+        .nav-item:hover, .nav-item.active { background: #f1f9f1; color: var(--primary-green); font-weight: 600; }
+        .nav-item.active { border-right: 6px solid var(--primary-green); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { margin-left: var(--sidebar-width); flex-grow: 1; padding: 0; }
+        
+        /* --- TOP BAR AVEC LOGOS --- */
+        .top-bar {
+            background: var(--white); padding: 15px 40px; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid #e0e0e0; position: sticky; top: 0; z-index: 90;
+        }
+        .logo-img { height: 60px; width: auto; object-fit: contain; }
+
+        .content-wrapper { padding: 40px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .stat-card { background: white; padding: 25px; border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); border: 1px solid #f1f1f1; }
+        .stat-card h4 { color: #b2bec3; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+        .stat-card .value { font-size: 32px; font-weight: 800; color: var(--primary-green); }
+
+        /* --- CARDS --- */
+        .candidat-card { background: white; padding: 35px; margin-bottom: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); border: 1px solid #f1f1f1; }
+        .question-box { margin-top: 15px; padding: 18px; background: #f9fbf9; border-left: 6px solid var(--primary-green); border-radius: 8px; margin-bottom: 15px; }
+        .question-box b { color: var(--primary-green); display: block; margin-bottom: 8px; font-size: 15px; }
+        .question-box p { line-height: 1.6; color: #444; }
+        
+        .grading-section { margin-top: 30px; padding-top: 25px; border-top: 2px solid #f8f9fa; display: flex; align-items: center; gap: 25px; flex-wrap: wrap; }
+        .input-note { padding: 15px; width: 120px; border: 2px solid #eee; border-radius: 12px; font-size: 18px; font-weight: bold; text-align: center; color: var(--primary-green); }
+        .input-note:focus { border-color: var(--primary-green); outline: none; }
+        
+        .btn-save { background: var(--primary-green); color: white; padding: 15px 30px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 15px; }
+        .btn-save:hover { background: #004d00; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,100,0,0.2); }
+        .btn-delete { background: #fff5f5; color: #ff4444; padding: 15px; border: none; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+        .btn-delete:hover { background: #ff4444; color: white; }
+        
+        .badge-time { background: var(--gold); color: white; padding: 8px 18px; border-radius: 25px; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+
+        /* --- TABLE --- */
+        .ranking-table { width: 100%; border-collapse: collapse; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); }
+        .ranking-table th { background: #fdfdfd; padding: 25px; text-align: left; color: #b2bec3; font-size: 14px; text-transform: uppercase; border-bottom: 2px solid #f1f1f1; }
+        .ranking-table td { padding: 25px; border-bottom: 1px solid #f1f1f1; font-size: 16px; }
+        .rank-badge { width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; }
+        .rank-1 { background: var(--gold); color: white; box-shadow: 0 4px 10px rgba(212,175,55,0.4); }
+        
+        .hidden { display: none; }
+        .btn-refresh { background: var(--primary-green); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-refresh:hover { opacity: 0.9; transform: rotate(5deg); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-award" style="font-size: 45px; color: var(--gold); margin-bottom: 10px;"></i>
+            <h2 style="color: var(--primary-green); font-size: 24px;">JCE 2026</h2>
+            <p style="font-size: 11px; color: #b2bec3; letter-spacing: 3px; margin-top: 5px; font-weight: bold;">ESPACE JURY</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showSection('dashboard')"><i class="fas fa-edit"></i> Copies à corriger</div>
+            <div class="nav-item" onclick="showSection('ranking')"><i class="fas fa-medal"></i> Classement Final</div>
+        </div>
+        <div class="nav-item" style="margin-top: auto; color: #ff4444; border-top: 1px solid #f1f1f1;" onclick="supprimerTout()">
+            <i class="fas fa-trash-alt"></i> Réinitialiser tout
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- TOP BAR AVEC LES 2 LOGOS -->
+        <div class="top-bar">
+            <img src="logo_aeemci.jpg" alt="Logo AEEMCI" class="logo-img">
+            <h2 id="page-title" style="font-size: 24px; font-weight: 800; color: var(--dark-blue);">Copies à corriger</h2>
+            <img src="logo_culture.png" alt="Logo Journée Culturelle" class="logo-img">
+        </div>
+
+        <div class="content-wrapper">
+            <div id="section-dashboard">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <p style="color: #888;">Gérez et notez les prestations des équipes en temps réel.</p>
+                    <button class="btn-refresh" onclick="chargerReponses()"><i class="fas fa-sync-alt"></i> Actualiser</button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card"><h4>Équipes Inscrites</h4><div class="value" id="stat-count">0</div></div>
+                    <div class="stat-card"><h4>Copies à Noter</h4><div class="value" id="stat-pending" style="color: #ff4444;">0</div></div>
+                    <div class="stat-card"><h4>Moyenne (/30)</h4><div class="value" id="stat-avg">0.0</div></div>
+                </div>
+                <div id="contenu"></div>
+            </div>
+
+            <div id="section-ranking" class="hidden">
+                <div style="margin-bottom: 30px;">
+                    <h3 style="font-size: 22px; margin-bottom: 10px;">Tableau d'Excellence</h3>
+                    <p style="color: #888;">Le classement est basé sur la note finale (/30) et le temps mis en cas d'égalité.</p>
+                </div>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Rang</th>
+                            <th>Équipe</th>
+                            <th>Section</th>
+                            <th>Temps Mis</th>
+                            <th>Note Finale (/30)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+const SUPABASE_URL = "https://ggukautbbdjfajvvuncp.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdndWthdXRiYmRqZmFqdnZ1bmNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMDY0MDQsImV4cCI6MjA5NDY4MjQwNH0.1ttDXIinB1X_qSxZzf37ru-KlB1tn_aDjCVdolzOETI";
+
+let allData = [];
+
+function showSection(section) {
+    document.getElementById('section-dashboard').classList.add('hidden');
+    document.getElementById('section-ranking').classList.add('hidden');
+    document.getElementById('section-' + section).classList.remove('hidden');
+    document.getElementById('page-title').textContent = section === 'dashboard' ? 'Copies à corriger' : 'Classement Final';
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    
+    // Trouver l'élément cliqué pour mettre la classe active
+    const items = document.querySelectorAll('.nav-item');
+    if(section === 'dashboard') items[0].classList.add('active');
+    else if(section === 'ranking') {
+        items[1].classList.add('active');
+        genererClassement();
+    }
+}
+
+async function chargerReponses() {
+    const contenu = document.getElementById("contenu");
+    contenu.innerHTML = "<div style='text-align:center; padding:50px;'><i class='fas fa-circle-notch fa-spin' style='font-size:40px; color:var(--primary-green)'></i></div>";
+    try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/resultat?select=*&order=created_at.desc`, {
+            method: 'GET',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+        });
+        allData = await response.json();
+        
+        // Stats
+        document.getElementById("stat-count").textContent = allData.length;
+        const pending = allData.filter(c => !c.note).length;
+        document.getElementById("stat-pending").textContent = pending;
+        const notes = allData.filter(c => c.note).map(c => parseFloat(c.note));
+        const avg = notes.length > 0 ? (notes.reduce((a,b) => a+b, 0) / notes.length).toFixed(1) : "0.0";
+        document.getElementById("stat-avg").textContent = avg;
+
+        if (!allData || allData.length === 0) {
+            contenu.innerHTML = "<div style='text-align:center; padding:50px; color:#888;'><p>Aucune copie reçue.</p></div>";
+            return;
+        }
+
+        contenu.innerHTML = "";
+        allData.forEach((candidat, index) => {
+            let card = document.createElement("div");
+            card.className = "candidat-card";
+            let reponsesHTML = "";
+            if (candidat.reponses) {
+                candidat.reponses.forEach(r => {
+                    reponsesHTML += `<div class="question-box"><b>${r.rubrique} - ${r.question}</b><p>${r.reponse || "<i>Pas de réponse</i>"}</p></div>`;
+                });
+            }
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                    <div>
+                        <h3 style="font-size:24px; color:var(--primary-green)">${candidat.nom}</h3>
+                        <p style="color:#636e72; font-weight:600; margin-top:5px;">Section : ${candidat.section}</p>
+                    </div>
+                    <div class="badge-time"><i class="fas fa-hourglass-half"></i> ${candidat.temps_mis || "--"}</div>
+                </div>
+                <div style="max-height:450px; overflow-y:auto; padding-right:15px; border-radius:10px;">${reponsesHTML}</div>
+                <div class="grading-section">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <span style="font-weight:bold;">Note de l'équipe :</span>
+                        <input type="number" id="note${index}" class="input-note" value="${candidat.note || ''}" step="0.25" min="0" max="30">
+                        <span style="font-weight:bold; color:#b2bec3; font-size:20px;">/ 30</span>
+                    </div>
+                    <button class="btn-save" onclick="sauverNote(${candidat.id}, ${index})">VALIDER LA NOTE</button>
+                    <button class="btn-delete" onclick="supprimerCandidat(${candidat.id})"><i class="fas fa-trash"></i></button>
+                </div>`;
+            contenu.appendChild(card);
+        });
+    } catch (e) { console.error(e); }
+}
+
+function genererClassement() {
+    const body = document.getElementById("ranking-body");
+    body.innerHTML = "";
+    const sorted = [...allData]
+        .filter(c => c.note !== null && c.note !== "")
+        .sort((a, b) => {
+            if (parseFloat(b.note) !== parseFloat(a.note)) return parseFloat(b.note) - parseFloat(a.note);
+            return (a.temps_mis || "99:99").localeCompare(b.temps_mis || "99:99");
+        });
+    
+    sorted.forEach((c, i) => {
+        let row = document.createElement("tr");
+        let rankClass = i === 0 ? "rank-1" : "";
+        row.innerHTML = `
+            <td><div class="rank-badge ${rankClass}">${i+1}</div></td>
+            <td><b style="color:var(--dark-blue)">${c.nom}</b></td>
+            <td>${c.section}</td>
+            <td><i class="fas fa-clock" style="color:#ccc; margin-right:5px;"></i> ${c.temps_mis || "--"}</td>
+            <td><b style="color:var(--primary-green); font-size:20px;">${c.note}</b> <small style="color:#888">/ 30</small></td>
+        `;
+        body.appendChild(row);
+    });
+}
+
+async function sauverNote(id, index) {
+    const note = document.getElementById("note" + index).value;
+    if(note === "" || note > 30) return alert("Veuillez entrer une note valide (max 30).");
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/resultat?id=eq.${id}`, {
+            method: 'PATCH',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ note: note })
+        });
+        alert("Note enregistrée !");
+        chargerReponses();
+    } catch (e) { alert("Erreur."); }
+}
+
+async function supprimerCandidat(id) {
+    if (!confirm("Supprimer cette copie ?")) return;
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/resultat?id=eq.${id}`, {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+        });
+        chargerReponses();
+    } catch (e) { alert("Erreur."); }
+}
+
+async function supprimerTout() {
+    if (!confirm("Voulez-vous vraiment TOUT supprimer ?")) return;
+    try {
+        await fetch(`${SUPABASE_URL}/rest/v1/resultat?id=gt.0`, {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+        });
+        chargerReponses();
+    } catch (e) { alert("Erreur."); }
+}
+
+chargerReponses();
+</script>
+</body>
+</html>
